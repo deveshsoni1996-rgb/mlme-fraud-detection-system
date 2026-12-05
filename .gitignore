@@ -1,0 +1,21 @@
+# data (download separately - see data/README.md)
+data/*.csv
+data/processed/
+outputs/
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# reports: keep the json/md/png results, drop scratch files
+reports/bench_batch_scores.csv
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

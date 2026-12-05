@@ -1,0 +1,41 @@
+{
+  "split_strategy": "temporal (sorted by Time; 70/15/15 cut-offs)",
+  "cleaning": {
+    "rows_raw": 284807,
+    "exact_duplicates_removed": 1081,
+    "rows_clean": 283726,
+    "missing_values_total": 0
+  },
+  "partitions": {
+    "train": {
+      "rows": 198608,
+      "frauds": 366,
+      "fraud_rate_pct": 0.1843,
+      "time_min": 0.0,
+      "time_max": 132906.0
+    },
+    "val": {
+      "rows": 42559,
+      "frauds": 55,
+      "fraud_rate_pct": 0.1292,
+      "time_min": 132906.0,
+      "time_max": 151320.0
+    },
+    "test": {
+      "rows": 42559,
+      "frauds": 52,
+      "fraud_rate_pct": 0.1222,
+      "time_min": 151320.0,
+      "time_max": 172792.0
+    }
+  },
+  "checks": {
+    "chronological_order_respected": true,
+    "transaction_id_overlap": 0,
+    "feature_vector_repeats_train_in_test": 895,
+    "target_derived_features": "none (Class never used as an input)",
+    "preprocessing_fit_scope": "train partition only (sklearn Pipeline)",
+    "threshold_tuning_scope": "validation partition only",
+    "test_set_usage": "single final evaluation"
+  }
+}

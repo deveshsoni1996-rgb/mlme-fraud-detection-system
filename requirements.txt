@@ -1,0 +1,18 @@
+# Python 3.12 or 3.13 (numpy/scipy pins below ship no wheels for 3.11)
+# --- core ML
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+joblib==1.6.0
+# --- serving
+fastapi==0.165.1
+starlette==1.7.0
+pydantic==2.13.5
+pydantic_core==2.46.5
+uvicorn==0.54.0
+httpx==0.29.0
+# --- reporting / tests
+matplotlib==3.11.2
+pytest==9.1.1

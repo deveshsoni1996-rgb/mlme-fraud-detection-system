@@ -1,0 +1,6 @@
+{
+  "temporal_split_test_pr_auc": 0.7473,
+  "random_stratified_split_test_pr_auc": 0.8143,
+  "optimism_gap": 0.067,
+  "note": "random split mixes future transactions into training (look-ahead)."
+}

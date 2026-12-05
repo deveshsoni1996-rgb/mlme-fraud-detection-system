@@ -1,0 +1,156 @@
+[
+  {
+    "case": "valid transaction",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "p=0.000003, degraded=False"
+  },
+  {
+    "case": "all V1-V28 missing (imputed)",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "p=0.000001, degraded=False, imputed=28"
+  },
+  {
+    "case": "V10 explicitly null",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "p=0.000003, degraded=False, imputed=1"
+  },
+  {
+    "case": "extreme but legal outlier V14=999",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "p=0.000001, degraded=False"
+  },
+  {
+    "case": "huge Amount 9,999,999",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "p=0.000010, degraded=False"
+  },
+  {
+    "case": "numeric string Amount '149.6' (coerced)",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "p=0.000003, degraded=False"
+  },
+  {
+    "case": "out-of-bounds V14=1e6",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.V14 - Input should be less than or equal to 1000"
+  },
+  {
+    "case": "negative Amount",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.Amount - Input should be greater than or equal to 0"
+  },
+  {
+    "case": "non-numeric Amount 'abc'",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.Amount - Input should be a valid number, unable to parse string as a number"
+  },
+  {
+    "case": "missing required Amount",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.Amount - Field required"
+  },
+  {
+    "case": "unknown extra field",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.card_number - Extra inputs are not permitted"
+  },
+  {
+    "case": "NaN value",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.V1 - Input should be a finite number"
+  },
+  {
+    "case": "Infinity value",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.V2 - Input should be a finite number"
+  },
+  {
+    "case": "empty JSON object",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.transaction_id - Field required"
+  },
+  {
+    "case": "body is not JSON",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.0 - JSON decode error"
+  },
+  {
+    "case": "bad transaction_id chars",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.transaction_id - String should match pattern '^[A-Za-z0-9_\\-:.]+$'"
+  },
+  {
+    "case": "empty batch",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.transactions - List should have at least 1 item after validation, not 0"
+  },
+  {
+    "case": "batch of 1001 (over limit)",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.transactions - List should have at most 1000 items after validation, not 1001"
+  },
+  {
+    "case": "batch with one bad record",
+    "expected": 422,
+    "status": 422,
+    "pass": true,
+    "response": "invalid_payload: body.transactions.1.Amount - Input should be greater than or equal to 0"
+  },
+  {
+    "case": "primary model raises (fault injected)",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "p=0.061132, degraded=True"
+  },
+  {
+    "case": "/health after one model failure",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "response": "status=ok"
+  },
+  {
+    "case": "model and fallback both down",
+    "expected": 503,
+    "status": 503,
+    "pass": true,
+    "response": "{\"error\": \"scoring_unavailable\", \"detail\": \"model and fallback both unavailable\"}"
+  }
+]

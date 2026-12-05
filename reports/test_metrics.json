@@ -1,0 +1,110 @@
+{
+  "test_rows": 42559,
+  "test_frauds": 52,
+  "model_version": "fraud-lgbm-20261205115519",
+  "results": {
+    "baseline_dummy": {
+      "pr_auc": 0.001221833219765502,
+      "roc_auc": 0.5,
+      "recall_at_p90": 0.0,
+      "threshold": 0.01,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f1_macro": 0.49969435497143394,
+      "accuracy": 0.9987781667802345,
+      "tp": 0,
+      "fp": 0,
+      "fn": 52,
+      "tn": 42507,
+      "business_cost": 6399.35,
+      "cost_no_model": 6399.35
+    },
+    "baseline_logreg": {
+      "pr_auc": 0.6828187626278867,
+      "roc_auc": 0.9778308007187957,
+      "recall_at_p90": 0.6346153846153846,
+      "threshold": 0.9953569876299453,
+      "precision": 0.5352112676056338,
+      "recall": 0.7307692307692307,
+      "f1": 0.6178861788617886,
+      "f1_macro": 0.8086666025787266,
+      "accuracy": 0.9988956507436735,
+      "tp": 38,
+      "fp": 33,
+      "fn": 14,
+      "tn": 42474,
+      "business_cost": 3013.9999999999995,
+      "cost_no_model": 6399.35,
+      "pr_auc_ci95": [
+        0.57,
+        0.8293
+      ]
+    },
+    "fallback_heuristic": {
+      "pr_auc": 0.6134524270618886,
+      "roc_auc": 0.97193312956599,
+      "recall_at_p90": 0.5,
+      "threshold": 0.9842872594444896,
+      "precision": 0.5384615384615384,
+      "recall": 0.6730769230769231,
+      "f1": 0.5982905982905983,
+      "f1_macro": 0.7988688318096208,
+      "accuracy": 0.9988956507436735,
+      "tp": 35,
+      "fp": 30,
+      "fn": 17,
+      "tn": 42477,
+      "business_cost": 3111.79,
+      "cost_no_model": 6399.35,
+      "pr_auc_ci95": [
+        0.4965,
+        0.7595
+      ]
+    },
+    "lgbm": {
+      "pr_auc": 0.7473057939062556,
+      "roc_auc": 0.9761310806726856,
+      "recall_at_p90": 0.6923076923076923,
+      "threshold": 0.23,
+      "precision": 0.7551020408163265,
+      "recall": 0.7115384615384616,
+      "f1": 0.7326732673267327,
+      "f1_macro": 0.8661778418923087,
+      "accuracy": 0.9993655865974295,
+      "tp": 37,
+      "fp": 12,
+      "fn": 15,
+      "tn": 42495,
+      "business_cost": 2706.0400000000004,
+      "cost_no_model": 6399.35,
+      "pr_auc_ci95": [
+        0.6325,
+        0.8573
+      ]
+    },
+    "lgbm_at_0.5": {
+      "pr_auc": 0.7473057939062556,
+      "roc_auc": 0.9761310806726856,
+      "recall_at_p90": 0.6923076923076923,
+      "threshold": 0.5,
+      "precision": 0.8222222222222222,
+      "recall": 0.7115384615384616,
+      "f1": 0.7628865979381443,
+      "f1_macro": 0.8813080382687746,
+      "accuracy": 0.9994595737681806,
+      "tp": 37,
+      "fp": 8,
+      "fn": 15,
+      "tn": 42499,
+      "business_cost": 2686.0400000000004,
+      "cost_no_model": 6399.35
+    }
+  },
+  "leakage_demo": {
+    "temporal_split_test_pr_auc": 0.7473,
+    "random_stratified_split_test_pr_auc": 0.8143,
+    "optimism_gap": 0.067,
+    "note": "random split mixes future transactions into training (look-ahead)."
+  }
+}
