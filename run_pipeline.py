@@ -3,7 +3,7 @@
     python run_pipeline.py            # full run (~5 min on a laptop)
     python run_pipeline.py --fast     # quick smoke run (small model search)
 
-Steps: split -> train -> evaluate -> drift -> robustness -> benchmark -> tests
+Steps: split -> train -> evaluate -> drift -> robustness -> demo -> benchmark -> tests
 Works the same on Windows, macOS and Linux (no make/bash needed).
 """
 from __future__ import annotations
@@ -35,9 +35,10 @@ def main() -> None:
          ["-m", "src.monitoring.drift", "--current", "data/processed/test.csv",
           "--simulate-shift"])
     step("5. robustness / edge cases", ["-m", "src.serving.robustness"])
-    step("6. latency + throughput benchmark",
+    step("6. record a live API session", ["scripts/capture_demo.py"])
+    step("7. latency + throughput benchmark",
          ["-m", "src.serving.benchmark", "--spawn", "--n", "300" if a.fast else "1000"])
-    step("7. unit tests", ["-m", "pytest", "-q"])
+    step("8. unit tests", ["-m", "pytest", "-q"])
     print("\nAll done. Results in reports/ and reports/figures/")
 
 

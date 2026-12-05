@@ -72,3 +72,19 @@ def test_drift_detects_simulated_incident(workdir, splits):
     assert shifted.loc["V14", "status"] == "ALERT"
     assert shifted.loc["Amount", "status"] == "ALERT"
     assert shifted.loc["V10", "status"] == "ALERT"            # missing-rate spike
+
+
+def test_prediction_log_feeds_drift_job(workdir, splits, tmp_path, monkeypatch):
+    """Requests logged by the service can be read straight back by the drift job."""
+    from src.monitoring.drift import run as run_drift
+
+    log = tmp_path / "predictions.jsonl"
+    monkeypatch.setenv("PREDICTION_LOG", str(log))
+    svc = FraudService(workdir["artifacts"])
+    recs = splits.test[[ID_COL, *RAW_FEATURES]].head(300).to_dict(orient="records")
+    for i in range(0, 300, 50):
+        svc.score(recs[i:i + 50])
+    rows = pd.read_json(log, lines=True)
+    assert len(rows) == 300 and {"score", "latency_ms", "Amount"} <= set(rows.columns)
+    res = run_drift(log, workdir["artifacts"], tmp_path, windows=2)
+    assert {r["feature"] for r in res["current_period"]} >= {"Amount", "V14", "score"}

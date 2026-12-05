@@ -48,6 +48,9 @@ class FraudService:
         self._consecutive_failures = 0
         self._open_until = 0.0
         self.force_model_failure = os.getenv("FORCE_MODEL_FAILURE") == "1"  # chaos testing
+        # Optional prediction log (JSON lines) - the input to the daily drift job.
+        # Off by default so benchmarks measure pure scoring latency.
+        self.log_path = Path(os.environ["PREDICTION_LOG"]) if os.getenv("PREDICTION_LOG") else None
         self.started = time.time()
         self.stats = {"requests": 0, "records": 0, "degraded_records": 0,
                       "model_errors": 0, "unavailable": 0}
@@ -145,8 +148,25 @@ class FraudService:
                 "degraded": degraded,
                 "imputed_fields": imputed,
             })
-        self.latencies_ms.append((time.perf_counter() - t0) * 1000)
+        ms = (time.perf_counter() - t0) * 1000
+        self.latencies_ms.append(ms)
+        if self.log_path is not None:
+            self._log(records, out, ms)
         return out
+
+    def _log(self, records: list[dict], preds: list[dict], ms: float) -> None:
+        try:
+            self.log_path.parent.mkdir(parents=True, exist_ok=True)
+            ts = time.time()
+            with open(self.log_path, "a", encoding="utf-8") as f:
+                for rec, pred in zip(records, preds):
+                    row = {k: rec.get(k) for k in RAW_FEATURES}
+                    row.update(transaction_id=pred["transaction_id"], ts=ts,
+                               score=pred["fraud_probability"], degraded=pred["degraded"],
+                               latency_ms=round(ms, 3), model_version=pred["model_version"])
+                    f.write(json.dumps(row) + "\n")
+        except OSError:  # logging must never break scoring
+            logger.exception("Prediction log write failed")
 
     # -------------------------------------------------------------- metrics
     def metrics(self) -> dict:

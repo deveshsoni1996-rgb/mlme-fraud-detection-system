@@ -25,7 +25,6 @@ from scipy.stats import ks_2samp
 from src.config import (
     AMOUNT_COL,
     ARTIFACT_DIR,
-    FIGURE_DIR,
     KS_PVALUE_ALERT,
     PCA_COLS,
     PSI_ALERT,
@@ -207,7 +206,8 @@ def run(current_path: Path, artifact_dir: Path = ARTIFACT_DIR,
         report_dir: Path = REPORT_DIR, windows: int = 4,
         simulate: bool = False) -> dict:
     profile, ref_sample, model = _load(artifact_dir)
-    current = pd.read_csv(current_path)
+    current = (pd.read_json(current_path, lines=True) if str(current_path).endswith(".jsonl")
+               else pd.read_csv(current_path))
     results: dict = {}
 
     # 1) natural drift: windows over the (chronological) current file
@@ -235,7 +235,7 @@ def run(current_path: Path, artifact_dir: Path = ARTIFACT_DIR,
     scores = model.predict_proba(current[RAW_FEATURES])[:, 1]
     table = drift_report(profile, ref_sample, current, scores)
     results["current_period"] = table.to_dict(orient="records")
-    _plot(table, "Feature drift: test period vs train", FIGURE_DIR / "drift_test_period.png")
+    _plot(table, "Feature drift: test period vs train", report_dir / "figures" / "drift_test_period.png")
 
     # 3) simulated incident
     if simulate:
@@ -243,7 +243,7 @@ def run(current_path: Path, artifact_dir: Path = ARTIFACT_DIR,
         s_scores = model.predict_proba(shifted[RAW_FEATURES])[:, 1]
         s_table = drift_report(profile, ref_sample, shifted, s_scores)
         results["simulated_shift"] = s_table.to_dict(orient="records")
-        _plot(s_table, "Feature drift: simulated incident", FIGURE_DIR / "drift_simulated.png")
+        _plot(s_table, "Feature drift: simulated incident", report_dir / "figures" / "drift_simulated.png")
 
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "drift_report.json").write_text(json.dumps(results, indent=2, default=float))
@@ -259,7 +259,8 @@ def run(current_path: Path, artifact_dir: Path = ARTIFACT_DIR,
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--current", type=Path, required=True, help="CSV of recent traffic")
+    p.add_argument("--current", type=Path, required=True,
+                   help="CSV of recent traffic, or the API prediction log (.jsonl)")
     p.add_argument("--artifact-dir", type=Path, default=ARTIFACT_DIR)
     p.add_argument("--windows", type=int, default=4)
     p.add_argument("--simulate-shift", action="store_true")

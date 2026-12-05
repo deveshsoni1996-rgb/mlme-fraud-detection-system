@@ -19,3 +19,6 @@ reports/bench_batch_scores.csv
 .idea/
 .DS_Store
 Thumbs.db
+
+# prediction logs written by the API (PREDICTION_LOG)
+logs/

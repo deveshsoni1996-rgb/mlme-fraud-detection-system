@@ -1,0 +1,87 @@
+name: CI
+
+# Two jobs:
+#  1. pipeline - installs the pinned environment, runs the unit tests, then runs the
+#     WHOLE pipeline end to end (split -> train -> evaluate -> drift -> robustness
+#     -> demo -> benchmark -> tests) on a synthetic stand-in with the same schema as
+#     creditcard.csv. Kaggle data cannot be downloaded in CI, so this proves the
+#     code path works; the committed reports/ hold the real-data results.
+#  2. docker - builds the serving image from the COMMITTED real-data model and
+#     checks the container answers /health and /predict.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    name: Tests + full pipeline (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Generate schema-identical stand-in data
+        run: python -m src.synthetic --rows 60000 --out data/creditcard.csv
+
+      - name: Run the full pipeline end to end
+        run: python run_pipeline.py --fast
+
+      - name: Every robustness case must pass
+        run: python -m src.serving.robustness
+
+      - name: Upload pipeline outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-reports-py${{ matrix.python-version }}
+          path: reports/
+          retention-days: 7
+
+  docker:
+    name: Docker image serves the committed model
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t fraud-api:ci .
+
+      - name: Start container and score a transaction
+        run: |
+          docker run -d --name fraud-api -p 8000:8000 fraud-api:ci
+          for i in $(seq 1 30); do
+            curl -sf localhost:8000/health > /dev/null && break
+            sleep 2
+          done
+          curl -sf localhost:8000/health | tee /dev/stderr | grep -q '"model_loaded":true'
+          curl -sf -X POST localhost:8000/predict \
+            -H 'Content-Type: application/json' \
+            -d '{"transaction_id":"ci_1","Time":40000,"Amount":49.99,"V14":-0.3}' \
+            | tee /dev/stderr | grep -q 'fraud_probability'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/predict \
+            -H 'Content-Type: application/json' -d '{"Amount":-1}')
+          test "$code" = "422"
+          docker rm -f fraud-api
